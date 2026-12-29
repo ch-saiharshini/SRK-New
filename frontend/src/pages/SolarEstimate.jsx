@@ -1,3 +1,4 @@
+
 import Navbar from "../components/Navbar";
 import BillUpload from "../components/BillUpload";
 import { useState } from "react";
@@ -18,71 +19,11 @@ function SolarEstimate() {
   const [submissionStatus, setSubmissionStatus] = useState("");
   const [errors, setErrors] = useState({});
 
-  const validateForm = () => {
-    const newErrors = {};
+  // Function declaration hoisting:
+  // calculateEstimate calls validateForm even though
+  // validateForm is declared later in this component.
 
-    const name = formData.name.trim();
-    const phone = formData.phone.trim();
-    const monthlyBill = formData.monthlyBill.trim();
-    const location = formData.location.trim();
-
-    // Name validation
-    if (!name) {
-      newErrors.name = "Please enter your full name.";
-    } else if (name.length > 100) {
-      newErrors.name = "Name cannot exceed 100 characters.";
-    }
-
-    // Phone validation
-    if (!phone) {
-      newErrors.phone = "Please enter your phone number.";
-    } else if (!/^[0-9]{10}$/.test(phone)) {
-      newErrors.phone = "Phone number must contain exactly 10 digits.";
-    }
-
-    // Monthly bill validation
-    const bill = Number(monthlyBill);
-
-    if (!monthlyBill) {
-      newErrors.monthlyBill = "Please enter your monthly electricity bill.";
-    } else if (
-      !Number.isFinite(bill) ||
-      bill <= 0 ||
-      bill > 100000000
-    ) {
-      newErrors.monthlyBill =
-        "Please enter a valid bill amount between ₹1 and ₹10 crore.";
-    }
-
-    // Location validation
-    if (!location) {
-      newErrors.location = "Please enter your property location.";
-    } else if (location.length > 200) {
-      newErrors.location = "Location cannot exceed 200 characters.";
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-
-    setFormData((previousData) => ({
-      ...previousData,
-      [name]: value,
-    }));
-
-    setErrors((previousErrors) => ({
-      ...previousErrors,
-      [name]: "",
-    }));
-
-    setSubmissionStatus("");
-  };
-
-  const calculateEstimate = async (event) => {
+  async function calculateEstimate(event) {
     event.preventDefault();
 
     // Validate before making the API request
@@ -138,6 +79,72 @@ function SolarEstimate() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // Form validation function
+  function validateForm() {
+    const newErrors = {};
+
+    const name = formData.name.trim();
+    const phone = formData.phone.trim();
+    const monthlyBill = formData.monthlyBill.trim();
+    const location = formData.location.trim();
+
+    // Name validation
+    if (!name) {
+      newErrors.name = "Please enter your full name.";
+    } else if (name.length > 100) {
+      newErrors.name = "Name cannot exceed 100 characters.";
+    }
+
+    // Phone validation
+    if (!phone) {
+      newErrors.phone = "Please enter your phone number.";
+    } else if (!/^[0-9]{10}$/.test(phone)) {
+      newErrors.phone = "Phone number must contain exactly 10 digits.";
+    }
+
+    // Monthly bill validation
+    const bill = Number(monthlyBill);
+
+    if (!monthlyBill) {
+      newErrors.monthlyBill = "Please enter your monthly electricity bill.";
+    } else if (
+      !Number.isFinite(bill) ||
+      bill <= 0 ||
+      bill > 100000000
+    ) {
+      newErrors.monthlyBill =
+        "Please enter a valid bill amount between ₹1 and ₹10 crore.";
+    }
+
+    // Location validation
+    if (!location) {
+      newErrors.location = "Please enter your property location.";
+    } else if (location.length > 200) {
+      newErrors.location = "Location cannot exceed 200 characters.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  }
+
+  // Handle form input changes
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value,
+    }));
+
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      [name]: "",
+    }));
+
+    setSubmissionStatus("");
   };
 
   return (
