@@ -16,12 +16,68 @@ function SolarEstimate() {
   const [customerId, setCustomerId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [submissionStatus, setSubmissionStatus] = useState("");
+  const [errors, setErrors] = useState({});
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    const name = formData.name.trim();
+    const phone = formData.phone.trim();
+    const monthlyBill = formData.monthlyBill.trim();
+    const location = formData.location.trim();
+
+    // Name validation
+    if (!name) {
+      newErrors.name = "Please enter your full name.";
+    } else if (name.length > 100) {
+      newErrors.name = "Name cannot exceed 100 characters.";
+    }
+
+    // Phone validation
+    if (!phone) {
+      newErrors.phone = "Please enter your phone number.";
+    } else if (!/^[0-9]{10}$/.test(phone)) {
+      newErrors.phone = "Phone number must contain exactly 10 digits.";
+    }
+
+    // Monthly bill validation
+    const bill = Number(monthlyBill);
+
+    if (!monthlyBill) {
+      newErrors.monthlyBill = "Please enter your monthly electricity bill.";
+    } else if (
+      !Number.isFinite(bill) ||
+      bill <= 0 ||
+      bill > 100000000
+    ) {
+      newErrors.monthlyBill =
+        "Please enter a valid bill amount between ₹1 and ₹10 crore.";
+    }
+
+    // Location validation
+    if (!location) {
+      newErrors.location = "Please enter your property location.";
+    } else if (location.length > 200) {
+      newErrors.location = "Location cannot exceed 200 characters.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleChange = (event) => {
-    setFormData({
-      ...formData,
-      [event.target.name]: event.target.value,
-    });
+    const { name, value } = event.target;
+
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value,
+    }));
+
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      [name]: "",
+    }));
 
     setSubmissionStatus("");
   };
@@ -29,15 +85,15 @@ function SolarEstimate() {
   const calculateEstimate = async (event) => {
     event.preventDefault();
 
-    const bill = Number(formData.monthlyBill);
-
-    if (bill <= 0 || !Number.isFinite(bill)) {
-      setSubmissionStatus(
-        "Please enter a valid monthly electricity bill."
-      );
+    // Validate before making the API request
+    if (!validateForm()) {
+      setSubmissionStatus("Please correct the highlighted fields.");
       return;
     }
 
+    const bill = Number(formData.monthlyBill);
+
+    // Existing solar calculation logic
     const monthlyUnits = bill / 8;
     const systemSize = monthlyUnits / 120;
     const estimatedSavings = bill * 0.75;
@@ -53,11 +109,11 @@ function SolarEstimate() {
 
     try {
       const customerData = {
-        name: formData.name,
-        phone: formData.phone,
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
         propertyType: formData.property,
         monthlyBill: bill,
-        location: formData.location,
+        location: formData.location.trim(),
       };
 
       const response = await createCustomer(customerData);
@@ -114,6 +170,7 @@ function SolarEstimate() {
           {/* Enquiry Form */}
           <form
             onSubmit={calculateEstimate}
+            noValidate
             className="bg-white rounded-2xl p-8 shadow-sm"
           >
             <h2 className="text-2xl font-semibold text-[#123D32] mb-8">
@@ -131,11 +188,21 @@ function SolarEstimate() {
                 <input
                   required
                   name="name"
+                  type="text"
                   value={formData.name}
                   onChange={handleChange}
+                  maxLength={100}
                   placeholder="Enter your name"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? "name-error" : undefined}
                   className="w-full border border-gray-200 rounded-lg px-4 py-3 outline-none focus:border-[#123D32]"
                 />
+
+                {errors.name && (
+                  <p id="name-error" className="text-red-600 text-sm mt-1">
+                    {errors.name}
+                  </p>
+                )}
               </div>
 
               {/* Phone */}
@@ -150,10 +217,20 @@ function SolarEstimate() {
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
+                  maxLength={10}
+                  inputMode="numeric"
                   pattern="[0-9]{10}"
                   placeholder="10-digit mobile number"
+                  aria-invalid={Boolean(errors.phone)}
+                  aria-describedby={errors.phone ? "phone-error" : undefined}
                   className="w-full border border-gray-200 rounded-lg px-4 py-3 outline-none focus:border-[#123D32]"
                 />
+
+                {errors.phone && (
+                  <p id="phone-error" className="text-red-600 text-sm mt-1">
+                    {errors.phone}
+                  </p>
+                )}
               </div>
 
               {/* Property Type */}
@@ -184,12 +261,24 @@ function SolarEstimate() {
                   required
                   type="number"
                   min="1"
+                  max="100000000"
+                  step="any"
                   name="monthlyBill"
                   value={formData.monthlyBill}
                   onChange={handleChange}
                   placeholder="Example: 3000"
+                  aria-invalid={Boolean(errors.monthlyBill)}
+                  aria-describedby={
+                    errors.monthlyBill ? "bill-error" : undefined
+                  }
                   className="w-full border border-gray-200 rounded-lg px-4 py-3 outline-none focus:border-[#123D32]"
                 />
+
+                {errors.monthlyBill && (
+                  <p id="bill-error" className="text-red-600 text-sm mt-1">
+                    {errors.monthlyBill}
+                  </p>
+                )}
               </div>
 
               {/* Location */}
@@ -200,12 +289,27 @@ function SolarEstimate() {
 
                 <input
                   required
+                  type="text"
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
+                  maxLength={200}
                   placeholder="City / Area"
+                  aria-invalid={Boolean(errors.location)}
+                  aria-describedby={
+                    errors.location ? "location-error" : undefined
+                  }
                   className="w-full border border-gray-200 rounded-lg px-4 py-3 outline-none focus:border-[#123D32]"
                 />
+
+                {errors.location && (
+                  <p
+                    id="location-error"
+                    className="text-red-600 text-sm mt-1"
+                  >
+                    {errors.location}
+                  </p>
+                )}
               </div>
 
               {/* Submit */}
@@ -223,6 +327,7 @@ function SolarEstimate() {
               {submissionStatus && (
                 <p
                   role="status"
+                  aria-live="polite"
                   className={`text-sm leading-6 ${
                     submissionStatus.includes("successfully")
                       ? "text-green-700"

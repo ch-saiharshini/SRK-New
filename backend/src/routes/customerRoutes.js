@@ -4,7 +4,14 @@ const router = express.Router();
 // Import customer controller
 const customerController = require("../controllers/customerController.js");
 
-// Create customer enquiry
-router.post("/", customerController.createCustomer);
+// Import validation middleware
+const validateWebsiteEnquiry = require("../middlewares/validateWebsiteEnquiry");
+
+// Create customer enquiry with validation
+router.post(
+  "/",
+  validateWebsiteEnquiry,
+  customerController.createCustomer
+);
 
 module.exports = router;
