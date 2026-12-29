@@ -26,7 +26,6 @@ function SolarEstimate() {
   async function calculateEstimate(event) {
     event.preventDefault();
 
-    // Validate before making the API request
     if (!validateForm()) {
       setSubmissionStatus("Please correct the highlighted fields.");
       return;
@@ -90,21 +89,18 @@ function SolarEstimate() {
     const monthlyBill = formData.monthlyBill.trim();
     const location = formData.location.trim();
 
-    // Name validation
     if (!name) {
       newErrors.name = "Please enter your full name.";
     } else if (name.length > 100) {
       newErrors.name = "Name cannot exceed 100 characters.";
     }
 
-    // Phone validation
     if (!phone) {
       newErrors.phone = "Please enter your phone number.";
     } else if (!/^[0-9]{10}$/.test(phone)) {
       newErrors.phone = "Phone number must contain exactly 10 digits.";
     }
 
-    // Monthly bill validation
     const bill = Number(monthlyBill);
 
     if (!monthlyBill) {
@@ -118,7 +114,6 @@ function SolarEstimate() {
         "Please enter a valid bill amount between ₹1 and ₹10 crore.";
     }
 
-    // Location validation
     if (!location) {
       newErrors.location = "Please enter your property location.";
     } else if (location.length > 200) {
@@ -146,6 +141,17 @@ function SolarEstimate() {
 
     setSubmissionStatus("");
   };
+
+  // JavaScript var hoisting and function scope demonstration
+  function getEstimateHeading() {
+    if (estimate) {
+      var heading = "Preliminary Estimate";
+    } else {
+      heading = "Your Results";
+    }
+
+    return heading;
+  }
 
   return (
     <main className="min-h-screen bg-[#F7F6F0]">
@@ -352,7 +358,7 @@ function SolarEstimate() {
             {estimate ? (
               <div className="bg-[#123D32] text-white rounded-2xl p-10">
                 <p className="text-[#EBAF45] uppercase tracking-widest text-sm">
-                  Preliminary Estimate
+                  {getEstimateHeading()}
                 </p>
 
                 <h2 className="text-3xl font-semibold mt-5">
@@ -390,7 +396,7 @@ function SolarEstimate() {
             ) : (
               <div className="bg-[#EAECE5] rounded-2xl p-10">
                 <p className="text-[#B9852E] text-sm uppercase tracking-widest">
-                  Your Results
+                  {getEstimateHeading()}
                 </p>
 
                 <h2 className="text-3xl text-[#123D32] font-semibold mt-5">
