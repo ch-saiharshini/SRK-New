@@ -9,6 +9,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import CallCentreLogin from "./pages/CallCentreLogin";
 import CallCentreDashboard from "./pages/CallCentreDashboard";
 import ExcelImport from "./pages/ExcelImport";
+import JavaScriptConcepts from "./pages/JavaScriptConcepts";
 
 function App() {
   return (
@@ -18,6 +19,10 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/solar-estimate" element={<SolarEstimate />} />
         <Route path="/backend-test" element={<BackendTest />} />
+        <Route
+  path="/javascript-concepts"
+  element={<JavaScriptConcepts />}
+/>
 
         {/* Management Login */}
         <Route
